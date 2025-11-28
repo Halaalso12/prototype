@@ -1,0 +1,1361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clinic App</title>
+<style>
+body {margin:0;font-family:Arial,sans-serif;background:#e8f5f9;display:flex;justify-content:center;align-items:center;min-height:100vh;}
+.iphone-frame {width:400px;max-width:95vw;height:800px;border:16px solid #333;border-radius:40px;background:white;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,0.2);display:flex;flex-direction:column;position:relative;}
+.iphone-frame::before {content:'';position:absolute;top:10px;left:50%;transform:translateX(-50%);width:60px;height:5px;border-radius:5px;background:#666;}
+.content {flex:1;overflow-y:auto;padding:20px;box-sizing:border-box;}
+.page {display:none;}
+.center {width:90%;max-width:400px;margin:auto;margin-top:20px;}
+input, select, textarea {width:100%;padding:10px;margin-top:5px;margin-bottom:12px;border-radius:10px;border:1px solid #bcd9df; box-sizing: border-box;}
+button {background:#2c677c;color:white;border:none;border-radius:10px;padding:12px;width:100%;cursor:pointer;margin-top:5px;}
+.link-btn {text-align:center;color:#2c677c;text-decoration:underline;cursor:pointer;margin-top:5px;}
+.card {background:white;padding:18px;border-radius:14px;box-shadow:0 4px 10px rgba(0,0,0,0.08);margin-bottom:15px;display:flex;align-items:center;cursor:pointer;transition:.2s;flex-direction:column;}
+.card:hover {transform:scale(1.02);}
+.icon {background:#dff3f7;padding:12px;border-radius:10px;margin-right:15px;font-size:22px;}
+.profile-info{text-align:center;}
+.profile-info img{border-radius:50%;width:100px;height:100px;margin-bottom:15px;}
+.qr-code{display:block;margin:20px auto;width:150px;height:150px;}
+.info-content{padding:15px;background:#f0f8fa;border-radius:12px;margin-bottom:15px;box-shadow:0 2px 6px rgba(0,0,0,0.05);}
+.appointmentCard {flex-direction:column;align-items:flex-start;margin-bottom:15px; background:#fff;}
+.appointmentCard label {margin-top:8px;font-weight:bold;}
+.bottom-nav {height:50px;width:100%;background:#fff;display:flex;justify-content:space-around;align-items:center;border-top:1px solid #ccc;font-size:22px;position:relative;}
+.bottom-nav div{cursor:pointer;text-align:center;color:#2c677c;}
+/* New Styles for Slot Selection */
+.time-slot-list {display:flex; flex-wrap:wrap; gap:8px; margin-top:5px; margin-bottom:15px; min-height: 40px; border: 1px dashed #ccc; padding: 5px; border-radius: 8px;}
+.time-slot {padding:8px 12px; border:1px solid #2c677c; border-radius:8px; cursor:pointer; background:white; color:#2c677c; font-size:14px; transition:all 0.2s;}
+.time-slot:hover {background:#dff3f7;}
+.time-slot.selected {background:#2c677c; color:white; font-weight:bold; border-color:#2c677c;}
+.my-appointment-card .info-content p {margin:5px 0;}
+/* Specific style for reschedule buttons */
+.my-appointment-card .info-content .action-btns button {width: 32%; margin-right: 1%; box-sizing: border-box;}
+.my-appointment-card .info-content .action-btns button:last-child {margin-right: 0;}
+/* New style for feedback card */
+.feedback-card-content {display:flex; flex-direction:column; align-items:flex-start; width:100%;}
+.feedback-card-content p {width:100%; margin: 0 0 10px 0;}
+</style>
+</head>
+<body>
+<div class="iphone-frame">
+<div class="content">
+
+<div id="loginPage" class="page">
+<div class="center">
+<h2>Login</h2>
+<input id="loginEmail" type="email" placeholder="Email">
+<input id="loginPassword" type="password" placeholder="Password">
+<button id="loginBtn">Login</button>
+<div class="link-btn" id="goSignup">Sign Up</div>
+</div>
+</div>
+
+<div id="signupPage" class="page">
+<div class="center">
+<h2>Sign Up</h2>
+<input id="signupEmail" type="email" placeholder="Email">
+<input id="signupPassword" type="password" placeholder="Password">
+<button id="signupBtn">Create Account</button>
+<div class="link-btn" id="goLogin">Login</div>
+</div>
+</div>
+
+<div id="homePage" class="page">
+<div class="center">
+<h2>Patient Dashboard</h2>
+<div class="card" id="profileCard"><div class="icon">👤</div> Profile</div>
+<div class="card" id="visitCard"><div class="icon">🩺</div> Visit Details</div>
+<div class="card" id="radiologyCard"><div class="icon">🌀</div> Radiology Reports</div>
+<div class="card" id="labCard"><div class="icon">🧪</div> Lab Reports</div>
+<div class="card" id="medCard"><div class="icon">💊</div> Medication Details</div>
+<div class="card" id="reportCard"><div class="icon">📋</div> Request Medical Report</div>
+<div class="card" id="insuranceCard"><div class="icon">🛡️</div> Insurance Info</div>
+<div class="card" id="homecareCard"><div class="icon">🏠</div> Request Home Healthcare</div>
+<div class="card" id="appointmentsCard"><div class="icon">📅</div> Appointments</div>
+</div>
+</div>
+
+<div id="profilePage" class="page">
+<div class="center profile-info">
+<h2>My Profile</h2>
+<img src="https://via.placeholder.com/100" alt="Profile Picture">
+<p><strong>Name:</strong> John Doe</p>
+<p><strong>Email:</strong> johndoe@example.com</p>
+<h3>QR Code</h3>
+<img class="qr-code" src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=JohnDoe123" alt="QR Code">
+<button class="btn" id="backHome1">Back</button>
+</div>
+</div>
+
+<div id="visitPage" class="page">
+<div class="center">
+<h2>Past Visits</h2>
+<div class="card info-content">
+<h4>Dr. Smith - Cardiology</h4>
+<p><strong>Date:</strong> 2025-10-15</p>
+<p><strong>Diagnosis:</strong> Mild Hypertension</p>
+<p><strong>Notes:</strong> Patient advised on diet and exercise.</p>
+</div>
+<div class="card info-content">
+<h4>Dr. Bones - Orthopedics</h4>
+<p><strong>Date:</strong> 2025-08-20</p>
+<p><strong>Diagnosis:</strong> Sprained Ankle</p>
+<p><strong>Notes:</strong> Prescribed R.I.C.E. and pain relievers.</p>
+</div>
+<button class="btn" id="backHome2">Back</button>
+</div>
+</div>
+
+<div id="labPage" class="page">
+<div class="center">
+<h2>Lab Reports</h2>
+<div class="card info-content" onclick="alert('Viewing CBC Report PDF...')">
+<div style="display:flex; align-items:center;"><div class="icon">🩸</div> Complete Blood Count (CBC)</div>
+<p style="margin-top:5px;">Date: 2025-11-10</p>
+</div>
+<div class="card info-content" onclick="alert('Viewing Cholesterol Panel PDF...')">
+<div style="display:flex; align-items:center;"><div class="icon">🔬</div> Cholesterol Panel</div>
+<p style="margin-top:5px;">Date: 2025-09-01</p>
+</div>
+<button class="btn" id="backHome4">Back</button>
+</div>
+</div>
+
+<div id="insurancePage" class="page">
+<div class="center">
+<h2>Insurance Information</h2>
+<div class="info-content">
+<p><strong>Provider:</strong> HealthGuard Insurance</p>
+<p><strong>Policy Number:</strong> HG-123456789</p>
+<p><strong>Group Number:</strong> 7890</p>
+<p><strong>Coverage Type:</strong> Gold Plan</p>
+<p><strong>Valid Until:</strong> 2026-06-30</p>
+</div>
+<button class="btn" id="backHome7">Back</button>
+</div>
+</div>
+
+
+<div id="radiologyPage" class="page">
+<div class="center">
+<h2>Radiology Reports</h2>
+<div class="card info-content" onclick="alert('Viewing Chest X-Ray Report PDF...')">
+<div style="display:flex; align-items:center;"><div class="icon">🖼️</div> Chest X-Ray</div>
+<p style="margin-top:5px;">Date: 2025-11-25 | Dr. Smith</p>
+</div>
+<div class="card info-content" onclick="alert('Viewing Brain MRI Report PDF...')">
+<div style="display:flex; align-items:center;"><div class="icon">🧠</div> Brain MRI Scan</div>
+<p style="margin-top:5px;">Date: 2025-07-10 | Dr. Patel</p>
+</div>
+<button class="btn" id="backHome3">Back</button>
+</div>
+</div>
+
+<div id="medPage" class="page">
+<div class="center">
+<h2>Medication Details</h2>
+<div class="info-content">
+<h4>Current Medications:</h4>
+<p><strong>Amlodipine (5mg):</strong> 1 tablet daily (Until: 2026-03-30)</p>
+<p><strong>Ibuprofen (200mg):</strong> Take as needed for pain.</p>
+</div>
+<div class="info-content">
+<h4>Past Prescriptions:</h4>
+<p><strong>Amoxicillin (500mg):</strong> Completed 2025-10-05</p>
+</div>
+<button class="btn" id="backHome5">Back</button>
+</div>
+</div>
+
+<div id="reportPage" class="page">
+<div class="center">
+<h2>Request Medical Report</h2>
+<div id="reportFormContainer" class="info-content">
+<label>Purpose of Report:</label>
+<select id="reportPurpose">
+<option>Insurance Claim</option>
+<option>Employer Requirement</option>
+<option>Personal Records</option>
+</select>
+<label>Details / Specific Dates: **(Mandatory)**</label>
+<textarea id="reportDetails" style="width:100%; height:80px; padding:10px; border-radius:10px; border:1px solid #bcd9df; margin-bottom:12px;" placeholder="Specify the type of report and date range needed..." required></textarea>
+<label>Reminder Before Appointment/Collection:</label>
+<select id="reportReminder">
+    <option value="None">None</option>
+    <option value="30m">30 Minutes Before</option>
+    <option value="1h">1 Hour Before</option>
+    <option value="2h">2 Hours Before</option>
+    <option value="3h">3 Hours Before</option>
+    <option value="3.5h">3 Hours 30 Minutes Before</option>
+</select>
+<button id="submitReportBtn">Submit Request</button>
+</div>
+
+<div id="activeReportDisplay" class="info-content" style="display:none;">
+    <h4>Active Report Request:</h4>
+    <p><strong>Purpose:</strong> <span id="displayReportPurpose"></span></p>
+    <p><strong>Details:</strong> <span id="displayReportDetails"></span></p>
+    <p><strong>Reminder:</strong> <span id="displayReportReminder"></span></p>
+    <button id="editReportBtn" style="width:48%; display:inline-block; margin-right:4%;">Edit</button>
+    <button id="cancelReportBtn" style="width:48%; display:inline-block; background:red;">Cancel</button>
+</div>
+
+<button class="btn" id="backHome6">Back</button>
+</div>
+</div>
+
+<div id="homecarePage" class="page">
+<div class="center">
+<h2>Request Home Healthcare</h2>
+<div id="homecareFormContainer" class="info-content">
+<label>Service Needed:</label>
+<select id="homecareService">
+<option>Nursing Visit</option>
+<option>Physiotherapy</option>
+<option>Vaccination</option>
+<option>General Check-up</option>
+</select>
+<label>Preferred Date:</label>
+<input type="date" id="homecareDate" value="2025-12-10">
+<label>Preferred Time Slot:</label>
+<select id="homecareTime">
+    <option value="">Select Time</option>
+    <option value="08:00-10:00">8:00 AM - 10:00 AM</option>
+    <option value="10:00-12:00">10:00 AM - 12:00 PM</option>
+    <option value="12:00-14:00">12:00 PM - 2:00 PM</option>
+    <option value="14:00-16:00">2:00 PM - 4:00 PM</option>
+    <option value="16:00-18:00">4:00 PM - 6:00 PM</option>
+</select>
+<label>Notes for Provider: **(Mandatory)**</label>
+<textarea id="homecareNotes" style="width:100%; height:80px; padding:10px; border-radius:10px; border:1px solid #bcd9df; margin-bottom:12px;" placeholder="Describe the patient's condition or specific needs." required></textarea>
+<label>Set Reminder:</label>
+<select id="homecareReminder">
+    <option value="None">None</option>
+    <option value="30m">30 Minutes Before</option>
+    <option value="1h">1 Hour Before</option>
+    <option value="2h">2 Hours Before</option>
+    <option value="3h">3 Hours Before</option>
+    <option value="3.5h">3 Hours 30 Minutes Before</option>
+</select>
+<button id="submitHomecareBtn">Schedule Home Visit</button>
+</div>
+
+<div id="activeHomecareDisplay" class="info-content" style="display:none;">
+    <h4>Active Home Visit Scheduled:</h4>
+    <p><strong>Service:</strong> <span id="displayHomecareService"></span></p>
+    <p><strong>Date/Time:</strong> <span id="displayHomecareDateTime"></span></p>
+    <p><strong>Notes:</strong> <span id="displayHomecareNotes"></span></p>
+    <p><strong>Reminder:</strong> <span id="displayHomecareReminder"></span></p>
+    <button id="editHomecareBtn" style="width:48%; display:inline-block; margin-right:4%;">Edit</button>
+    <button id="cancelHomecareBtn" style="width:48%; display:inline-block; background:red;">Cancel</button>
+</div>
+
+<button class="btn" id="backHome8">Back</button>
+</div>
+</div>
+
+
+<div id="appointmentsPage" class="page">
+<div class="center">
+<h2>Book Appointment</h2>
+<div id="appointmentsContainer">
+<div class="appointmentCard card" data-id="1">
+    <div class="info-content">
+        <label>Appointment Type:</label>
+        <div class="appointment-type-selector">
+            <label style="display:inline-block; font-weight:normal; margin-right: 15px;">
+                <input type="radio" name="apptType_1" value="In-Person" checked onchange="updateDoctors(this); updateAvailableTimes(this)" style="width:auto; margin-right:5px; margin-bottom:5px;"> In-Person
+            </label>
+            <label style="display:inline-block; font-weight:normal;">
+                <input type="radio" name="apptType_1" value="Virtual" onchange="updateDoctors(this); updateAvailableTimes(this)" style="width:auto; margin-right:5px; margin-bottom:5px;"> Virtual
+            </label>
+        </div>
+        <label>Specialty:</label>
+        <select class="specialty" onchange="updateDoctors(this); updateAvailableTimes(this)">
+            <option value="">Select Specialty</option>
+            <option value="Cardiology">Cardiology</option>
+            <option value="Dermatology">Dermatology</option>
+            <option value="Neurology">Neurology</option>
+            <option value="Orthopedics">Orthopedics</option>
+        </select>
+        <label>Doctor:</label>
+        <select class="doctor" onchange="updateAvailableTimes(this)">
+            <option value="">Select Doctor</option>
+        </select>
+        <label>Date:</label>
+        <select class="date" onchange="updateAvailableTimes(this)">
+            <option value="2025-12-01">2025-12-01 (Mon)</option>
+            <option value="2025-12-02">2025-12-02 (Tue)</option>
+            <option value="2025-12-03">2025-12-03 (Wed)</option>
+            <option value="2025-12-04">2025-12-04 (Thu)</option>
+            <option value="2025-12-05">2025-12-05 (Fri)</option>
+        </select>
+        <label>Available Slots (Click to Select):</label>
+        <div class="time-slot-list" data-selected-slot="">
+            <p style="color:#666; margin:0; font-size:14px;">Select a Doctor and Date to see available slots.</p>
+        </div>
+        <label>Reminder:</label>
+        <select class="reminder">
+            <option value="None">None</option>
+            <option value="15min">15 min before</option>
+            <option value="30min">30 min before</option>
+            <option value="1hour">1 hour before</option>
+        </select>
+    </div>
+    <button class="btn bookBtn">Book Selected Slot</button>
+    <button class="btn" style="background:gray;" onclick="removeAppointment(this)">Remove Card</button>
+</div>
+</div>
+
+<button class="btn" id="addApptBtn">➕ Add Another Search Card</button>
+
+<hr style="margin:20px 0;">
+
+<h3>My Booked Appointments:</h3>
+<div id="myAppointments">
+    </div>
+
+<button class="btn" id="backHome9">Back</button>
+</div>
+</div>
+
+<div id="settingsPage" class="page">
+    <div class="center">
+        <h2>⚙️ Settings</h2>
+        
+        <div class="card info-content" onclick="showLanguageForm(this)">
+            <p><strong>🌐 Language</strong></p>
+            <div id="languageForm" style="display:none; margin-top:10px; padding-top:10px; border-top:1px solid #ddd; width:100%;">
+                <label>Select Preferred Language:</label>
+                <select id="languageSelect">
+                    <option value="English">English</option>
+                    <option value="Arabic">Arabic (العربية)</option>
+                    <option value="Spanish">Spanish (Español)</option>
+                    <option value="French">French (Français)</option>
+                    <option value="German">German (Deutsch)</option>
+                </select>
+                <button onclick="changeLanguage()" style="background:#007bff;">Save Language</button>
+            </div>
+        </div>
+        
+        <div class="card info-content" onclick="showChangePasswordForm(this)">
+            <p><strong>🔒 Change Password</strong></p>
+            <div id="changePasswordForm" style="display:none; margin-top:10px; padding-top:10px; border-top:1px solid #ddd;">
+                <input type="password" id="currentPassword" placeholder="Current Password">
+                <input type="password" id="newPassword" placeholder="New Password">
+                <input type="password" id="confirmNewPassword" placeholder="Confirm New Password">
+                <button onclick="changePassword()" style="background:#007bff;">Update Password</button>
+            </div>
+        </div>
+
+        <div class="card info-content" onclick="showFeedbackForm(event)">
+            <p><strong>💬 Feedback</strong></p>
+            <div id="feedbackForm" style="display:none; margin-top:10px; padding-top:10px; border-top:1px solid #ddd; width:100%;">
+                <label>Subject:</label>
+                <input type="text" id="feedbackSubject" placeholder="Brief Summary (e.g., Bug report, Suggestion)">
+                <label>Your Feedback (Mandatory):</label>
+                <textarea id="feedbackText" style="width:100%; height:80px;" placeholder="Describe your experience or suggestion..."></textarea>
+                <button onclick="submitFeedback(event)" style="background:#28a745;">Submit Feedback</button>
+            </div>
+        </div>
+        
+        <button onclick="confirmSignOut()" style="background:red; margin-top:20px;">🚪 Sign Out</button>
+
+        <button class="btn" id="backHomeSettings" style="background:gray; margin-top:10px;">Back</button>
+    </div>
+</div>
+
+
+<div class="bottom-nav" id="bottomNav" style="display:none;">
+<div id="settingsNav">⚙️</div>
+<div id="homeNav">🏠</div>
+<div id="notifNav">🔔</div>
+</div>
+
+</div>
+</div>
+
+<script>
+window.onload=function(){
+  // pages
+  const loginPage=document.getElementById('loginPage');
+  const signupPage=document.getElementById('signupPage');
+  const homePage=document.getElementById('homePage');
+  const profilePage=document.getElementById('profilePage');
+  const appointmentsPage=document.getElementById('appointmentsPage');
+  const visitPage=document.getElementById('visitPage');
+  const insurancePage=document.getElementById('insurancePage');
+  const labPage=document.getElementById('labPage');
+  const radiologyPage=document.getElementById('radiologyPage'); 
+  const medPage=document.getElementById('medPage');
+  const reportPage=document.getElementById('reportPage');
+  const homecarePage=document.getElementById('homecarePage');
+  const settingsPage=document.getElementById('settingsPage'); 
+  
+  const bottomNav=document.getElementById('bottomNav');
+
+  function hideAll(){document.querySelectorAll('.page').forEach(p=>p.style.display='none');}
+  function showLogin(){hideAll(); loginPage.style.display='block'; bottomNav.style.display='none';}
+  function showSignup(){hideAll(); signupPage.style.display='block'; bottomNav.style.display='none';}
+  function showHome(){hideAll(); homePage.style.display='block'; bottomNav.style.display='flex';}
+  function showPage(id){hideAll(); document.getElementById(id).style.display='block'; bottomNav.style.display='flex';}
+
+  // nav
+  document.getElementById('goSignup').onclick=showSignup;
+  document.getElementById('goLogin').onclick=showLogin;
+  
+  // Home Card Handlers
+  document.getElementById('profileCard').onclick=()=>showPage('profilePage');
+  document.getElementById('visitCard').onclick=()=>showPage('visitPage');
+  document.getElementById('insuranceCard').onclick=()=>showPage('insurancePage');
+  document.getElementById('labCard').onclick=()=>showPage('labPage');
+  document.getElementById('appointmentsCard').onclick=()=>showPage('appointmentsPage');
+  
+  document.getElementById('radiologyCard').onclick=()=>showPage('radiologyPage');
+  document.getElementById('medCard').onclick=()=>showPage('medPage');
+  document.getElementById('reportCard').onclick=()=>showPage('reportPage');
+  document.getElementById('homecareCard').onclick=()=>showPage('homecarePage');
+
+  // Back Button Handlers
+  document.getElementById('backHome1').onclick=showHome; // Profile
+  document.getElementById('backHome2').onclick=showHome; // Visit Details
+  document.getElementById('backHome7').onclick=showHome; // Insurance Info
+  document.getElementById('backHome4').onclick=showHome; // Lab Reports
+  document.getElementById('backHome9').onclick=showHome; // Appointments
+  document.getElementById('backHome3').onclick=showHome; // Radiology
+  document.getElementById('backHome5').onclick=showHome; // Medication
+  document.getElementById('backHome6').onclick=showHome; // Report Request
+  document.getElementById('backHome8').onclick=showHome; // Homecare
+  document.getElementById('backHomeSettings').onclick = showHome; // Back from Settings
+
+  // Bottom Nav Handlers
+  document.getElementById('homeNav').onclick=showHome;
+  document.getElementById('notifNav').onclick=function(){alert("You have "+document.getElementById('myAppointments').children.length+" upcoming appointments");};
+  document.getElementById('settingsNav').onclick=()=>showPage('settingsPage'); 
+
+  // users
+  function getUsers(){return JSON.parse(localStorage.getItem('users')||'{}');}
+  function saveUsers(u){localStorage.setItem('users',JSON.stringify(u));}
+
+  document.getElementById('signupBtn').onclick=function(){
+    const email=document.getElementById('signupEmail').value.trim();
+    const pass=document.getElementById('signupPassword').value.trim();
+    if(!email||!pass){alert("Enter email & password"); return;}
+    let users=getUsers();
+    if(users[email]){alert("User exists"); return;}
+    users[email]=pass; saveUsers(users); alert("Account created"); showLogin();
+  }
+
+  document.getElementById('loginBtn').onclick=function(){
+    const email=document.getElementById('loginEmail').value.trim();
+    const pass=document.getElementById('loginPassword').value.trim();
+    let users=getUsers();
+    if(users[email] && users[email]===pass){alert("Login success"); showHome();}
+    else{alert("Invalid email/password");}
+  }
+    
+  // -----------------------------------------------------------------------
+  // REPORT REQUEST FUNCTIONS
+  // -----------------------------------------------------------------------
+  const formContainer = document.getElementById('reportFormContainer');
+  const displayContainer = document.getElementById('activeReportDisplay');
+  const submitBtn = document.getElementById('submitReportBtn');
+  const editBtn = document.getElementById('editReportBtn');
+  const cancelBtn = document.getElementById('cancelReportBtn');
+
+  function submitReport() {
+    const details = document.getElementById('reportDetails').value.trim();
+    const reminder = document.getElementById('reportReminder').value;
+
+    if (!details) {
+        alert("Please specify the details/dates for the report request (mandatory).");
+        return;
+    }
+
+    const purpose = document.getElementById('reportPurpose').value;
+
+    // Save data to display
+    document.getElementById('displayReportPurpose').textContent = purpose;
+    document.getElementById('displayReportDetails').textContent = details;
+    document.getElementById('displayReportReminder').textContent = reminder === 'None' ? 'None' : `${reminder} before`;
+
+    // Toggle visibility
+    formContainer.style.display = 'none';
+    displayContainer.style.display = 'block';
+    
+    alert("Report request submitted and is now active!");
+  }
+
+  function editReport() {
+    // Fill the form fields with current display data
+    document.getElementById('reportPurpose').value = document.getElementById('displayReportPurpose').textContent;
+    document.getElementById('reportDetails').value = document.getElementById('displayReportDetails').textContent;
+    
+    // Set reminder dropdown based on current display value
+    const currentReminderText = document.getElementById('displayReportReminder').textContent;
+    let reminderValue = 'None';
+    if (currentReminderText !== 'None') {
+        // Extract the value part (e.g., '30m' from '30m before')
+        reminderValue = currentReminderText.split(' ')[0];
+    }
+    document.getElementById('reportReminder').value = reminderValue;
+
+
+    // Toggle visibility back to form
+    displayContainer.style.display = 'none';
+    formContainer.style.display = 'block';
+    submitBtn.textContent = 'Update Request';
+    alert("You are now editing the request.");
+  }
+
+  function cancelReport() {
+    if (confirm("Are you sure you want to cancel this report request?")) {
+        // Clear form 
+        document.getElementById('reportPurpose').value = 'Insurance Claim';
+        document.getElementById('reportDetails').value = '';
+        document.getElementById('reportReminder').value = 'None';
+
+
+        // Toggle visibility back to clean form
+        displayContainer.style.display = 'none';
+        formContainer.style.display = 'block';
+        submitBtn.textContent = 'Submit Request';
+        alert("Report request canceled.");
+    }
+  }
+
+  // Attach listeners
+  submitBtn.onclick = submitReport;
+  editBtn.onclick = editReport;
+  cancelBtn.onclick = cancelReport;
+  // -----------------------------------------------------------------------
+    
+  // -----------------------------------------------------------------------
+  // HOMECARE REQUEST FUNCTIONS
+  // -----------------------------------------------------------------------
+  const homecareFormContainer = document.getElementById('homecareFormContainer');
+  const homecareDisplayContainer = document.getElementById('activeHomecareDisplay');
+  const submitHomecareBtn = document.getElementById('submitHomecareBtn');
+  const editHomecareBtn = document.getElementById('editHomecareBtn');
+  const cancelHomecareBtn = document.getElementById('cancelHomecareBtn');
+    
+  function submitHomecare() {
+        const date = document.getElementById('homecareDate').value;
+        const time = document.getElementById('homecareTime').value;
+        const notes = document.getElementById('homecareNotes').value.trim();
+        const service = document.getElementById('homecareService').value;
+        const reminder = document.getElementById('homecareReminder').value;
+
+
+        if (time === "" || date === "") {
+            alert("Please select a date and a preferred time slot.");
+            return;
+        }
+
+        if (!notes) {
+            alert("The Notes for Provider field is mandatory. Please describe the patient's condition or specific needs.");
+            return;
+        }
+
+        // Save data to display
+        document.getElementById('displayHomecareService').textContent = service;
+        document.getElementById('displayHomecareDateTime').textContent = `${date} (${time})`;
+        document.getElementById('displayHomecareNotes').textContent = notes;
+        document.getElementById('displayHomecareReminder').textContent = reminder === 'None' ? 'None' : `${reminder} before`;
+        
+        // Toggle visibility
+        homecareFormContainer.style.display = 'none';
+        homecareDisplayContainer.style.display = 'block';
+        submitHomecareBtn.textContent = 'Schedule Home Visit'; // Reset in case it was 'Update'
+        
+        alert("Home Healthcare request submitted and scheduled!");
+    }
+    
+    function editHomecare() {
+        // Fill the form fields with current display data
+        const displayDateTime = document.getElementById('displayHomecareDateTime').textContent;
+        // Example: '2025-12-10 (08:00-10:00)' -> ['2025-12-10', '08:00-10:00']
+        const [date, timeSlot] = displayDateTime.replace(/[()]/g, '').split(' ');
+        
+        document.getElementById('homecareService').value = document.getElementById('displayHomecareService').textContent;
+        document.getElementById('homecareDate').value = date;
+        document.getElementById('homecareTime').value = timeSlot;
+        document.getElementById('homecareNotes').value = document.getElementById('displayHomecareNotes').textContent;
+        
+        // Set reminder dropdown based on current display value
+        const currentReminderText = document.getElementById('displayHomecareReminder').textContent;
+        let reminderValue = 'None';
+        if (currentReminderText !== 'None') {
+            reminderValue = currentReminderText.split(' ')[0];
+        }
+        document.getElementById('homecareReminder').value = reminderValue;
+
+
+        // Toggle visibility back to form
+        homecareDisplayContainer.style.display = 'none';
+        homecareFormContainer.style.display = 'block';
+        submitHomecareBtn.textContent = 'Update Visit';
+        alert("You are now editing the scheduled home visit.");
+    }
+
+    function cancelHomecare() {
+        if (confirm("Are you sure you want to cancel the scheduled home visit?")) {
+            // Clear form 
+            document.getElementById('homecareService').value = 'Nursing Visit';
+            document.getElementById('homecareDate').value = '2025-12-10'; // Default date reset
+            document.getElementById('homecareTime').value = ''; // Clear time
+            document.getElementById('homecareNotes').value = ''; // Clear notes
+            document.getElementById('homecareReminder').value = 'None';
+
+
+            // Toggle visibility back to clean form
+            homecareDisplayContainer.style.display = 'none';
+            homecareFormContainer.style.display = 'block';
+            submitHomecareBtn.textContent = 'Schedule Home Visit';
+            alert("Home visit successfully canceled.");
+        }
+    }
+
+    // Attach listeners
+    submitHomecareBtn.onclick = submitHomecare;
+    editHomecareBtn.onclick = editHomecare;
+    cancelHomecareBtn.onclick = cancelHomecare;
+  // -----------------------------------------------------------------------
+
+    // -----------------------------------------------------------------------
+    // NEW: SETTINGS FUNCTIONS (REVERTED)
+    // -----------------------------------------------------------------------
+
+    // Language Functions
+    window.showLanguageForm = function(card) {
+        const form = card.querySelector('#languageForm');
+        form.style.display = form.style.display === 'none' ? 'block' : 'none';
+    }
+    window.changeLanguage = function() {
+        const lang = document.getElementById('languageSelect').value;
+        alert(`Language changed to ${lang}. Interface elements would now update.`);
+        document.getElementById('languageForm').style.display = 'none';
+    }
+
+    // Password Functions
+    window.showChangePasswordForm = function(card) {
+        const form = card.querySelector('#changePasswordForm');
+        form.style.display = form.style.display === 'none' ? 'block' : 'none';
+    }
+    window.changePassword = function() {
+        const current = document.getElementById('currentPassword').value;
+        const newPass = document.getElementById('newPassword').value;
+        const confirmPass = document.getElementById('confirmNewPassword').value;
+
+        if (!current || !newPass || !confirmPass) {
+            alert("Please fill in all password fields.");
+            return;
+        }
+        if (newPass !== confirmPass) {
+            alert("New Password and Confirm New Password do not match.");
+            return;
+        }
+        if (newPass.length < 8) { 
+            alert("Password must be at least 8 characters long.");
+            return;
+        }
+
+        // --- Mock Logic: Assume 'password123' is the current password for demonstration ---
+        if (current !== 'password123' && current !== 'Password123' && current !== '12345678') { 
+            alert("Incorrect current password.");
+            return;
+        }
+        // --- End Mock Logic ---
+
+        alert("Password successfully changed!");
+        document.getElementById('currentPassword').value = '';
+        document.getElementById('newPassword').value = '';
+        document.getElementById('confirmNewPassword').value = '';
+        document.getElementById('changePasswordForm').style.display = 'none';
+    }
+
+    // Feedback Functions (CORRECTED)
+    window.showFeedbackForm = function(event) {
+        // Prevent click events originating from interactive elements inside the form 
+        // from bubbling up and re-hiding the form.
+        if (event && (event.target.tagName === 'INPUT' || event.target.tagName === 'TEXTAREA' || event.target.tagName === 'BUTTON' || event.target.tagName === 'SELECT')) {
+            return;
+        }
+
+        const card = event.currentTarget; // Use currentTarget to refer to the card itself
+        const form = card.querySelector('#feedbackForm');
+        // Toggle its display status
+        form.style.display = form.style.display === 'none' ? 'block' : 'none';
+    }
+
+    window.submitFeedback = function(event) {
+        // Stop the click from bubbling up and hiding the form
+        event.stopPropagation(); 
+
+        const subject = document.getElementById('feedbackSubject').value.trim();
+        const text = document.getElementById('feedbackText').value.trim();
+
+        if (!text) {
+            alert("Please write your feedback before submitting.");
+            return;
+        }
+
+        alert(`Feedback Submitted! Subject: ${subject || "No Subject"}. Thank you for your input.`);
+        
+        // Clear form and hide it
+        document.getElementById('feedbackSubject').value = '';
+        document.getElementById('feedbackText').value = '';
+        document.getElementById('feedbackForm').style.display = 'none'; // Hide after submission
+    }
+
+
+    window.confirmSignOut = function() {
+        if (confirm("Are you sure you want to sign out?")) {
+            showLogin();
+            alert("You have been signed out.");
+        }
+    }
+    // -----------------------------------------------------------------------
+
+  // -----------------------------------------------------------------------
+  // APPOINTMENTS FUNCTIONS (REWORKED FOR VIRTUAL APPOINTMENTS)
+  // -----------------------------------------------------------------------
+    
+    // UPDATED: Doctor data structure to include 'virtual' status
+    let doctors={
+        Cardiology: [
+            { name: "Dr. James Smith (M)", virtual: true },
+            { name: "Dr. Olivia Heart (F)", virtual: false },
+            { name: "Dr. Ben Carter (M)", virtual: true },
+            { name: "Dr. Emily Green (F)", virtual: false }
+        ],
+        Dermatology: [
+            { name: "Dr. Sam Skinner (M)", virtual: true },
+            { name: "Dr. Lena Derm (F)", virtual: true },
+            { name: "Dr. Tom Hudd (M)", virtual: false },
+            { name: "Dr. Clara Bell (F)", virtual: false }
+        ],
+        Neurology: [
+            { name: "Dr. Alex Brain (M)", virtual: true },
+            { name: "Dr. Preeti Patel (F)", virtual: false },
+            { name: "Dr. Marcus Reed (M)", virtual: true },
+            { name: "Dr. Nora Fox (F)", virtual: false }
+        ],
+        Orthopedics: [
+            { name: "Dr. Dave Bones (M)", virtual: false },
+            { name: "Dr. Susan Walker (F)", virtual: true },
+            { name: "Dr. Max Power (M)", virtual: false },
+            { name: "Dr. Zara Khan (F)", virtual: true }
+        ]
+    };
+
+    // Mock availability data: Doctor Name -> Date -> [Time Slots]
+    // (This data remains the same structure as before, keyed by doctor name string)
+    const doctorAvailability = {
+        // --- Cardiology ---
+        "Dr. James Smith (M)": { 
+            "2025-12-01": ["08:00", "09:00", "10:00", "11:00", "13:00", "14:00", "15:00", "16:00"], 
+            "2025-12-02": ["12:00", "13:00", "14:00", "15:00", "17:00", "18:00", "19:00", "20:00"], 
+            "2025-12-03": ["08:30", "09:30", "10:30", "11:30", "13:30", "14:30", "15:30", "16:30"], 
+            "2025-12-04": ["11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00"], 
+            "2025-12-05": ["10:00", "11:00", "12:00", "13:00", "15:00", "16:00", "17:00", "18:00"]
+        },
+        "Dr. Olivia Heart (F)": { 
+            "2025-12-01": ["10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00"], 
+            "2025-12-02": ["13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00", "20:00"], 
+            "2025-12-03": ["09:00", "10:00", "11:00", "12:00", "14:00", "15:00", "16:00", "17:00"], 
+            "2025-12-04": ["14:00", "15:00", "16:00", "17:00", "18:00", "19:00", "20:00", "21:00"], 
+            "2025-12-05": ["08:00", "09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00"]
+        },
+        "Dr. Ben Carter (M)": { 
+            "2025-12-01": ["12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00"], 
+            "2025-12-02": ["10:30", "11:30", "12:30", "13:30", "15:30", "16:30", "17:30", "18:30"], 
+            "2025-12-03": ["13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00", "20:00"], 
+            "2025-12-04": ["08:00", "09:00", "10:00", "11:00", "13:00", "14:00", "15:00", "16:00"], 
+            "2025-12-05": ["12:00", "13:00", "14:00", "15:00", "17:00", "18:00", "19:00", "20:00"]
+        },
+        "Dr. Emily Green (F)": { 
+            "2025-12-01": ["08:00", "09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00"], 
+            "2025-12-02": ["08:00", "09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00"], 
+            "2025-12-03": ["11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00"], 
+            "2025-12-04": ["13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00", "20:00"], 
+            "2025-12-05": ["09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00"]
+        },
+        
+        // --- Dermatology ---
+        "Dr. Sam Skinner (M)": { 
+            "2025-12-01": ["09:30", "10:30", "11:30", "12:30", "14:30", "15:30", "16:30", "17:30"], 
+            "2025-12-02": ["10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00"], 
+            "2025-12-03": ["12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00"], 
+            "2025-12-04": ["08:00", "09:00", "10:00", "11:00", "13:00", "14:00", "15:00", "16:00"], 
+            "2025-12-05": ["13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00", "20:00"]
+        },
+        "Dr. Lena Derm (F)": { 
+            "2025-12-01": ["12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00"], 
+            "2025-12-02": ["13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00", "20:00"], 
+            "2025-12-03": ["10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00"], 
+            "2025-12-04": ["11:00", "12:00", "13:00", "14:00", "16:00", "17:00", "18:00", "19:00"], 
+            "2025-12-05": ["08:30", "09:30", "10:30", "11:30", "13:30", "14:30", "15:30", "16:30"]
+        },
+        "Dr. Tom Hudd (M)": { 
+            "2025-12-01": ["08:00", "09:00", "10:00", "11:00", "16:00", "17:00", "18:00", "19:00"], 
+            "2025-12-02": ["08:00", "09:00", "10:00", "11:00", "13:00", "14:00", "15:00", "16:00"], 
+            "2025-12-03": ["14:00", "15:00", "16:00", "17:00", "18:00", "19:00", "20:00", "21:00"], 
+            "2025-12-04": ["12:30", "13:30", "14:30", "15:30", "16:30", "17:30", "18:30", "19:30"], 
+            "2025-12-05": ["11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00"]
+        },
+        "Dr. Clara Bell (F)": { 
+            "2025-12-01": ["10:30", "11:30", "12:30", "13:30", "14:30", "15:30", "16:30", "17:30"], 
+            "2025-12-02": ["09:00", "10:00", "11:00", "12:00", "14:00", "15:00", "16:00", "17:00"], 
+            "2025-12-03": ["08:00", "09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00"], 
+            "2025-12-04": ["13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00", "20:00"], 
+            "2025-12-05": ["13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00", "20:00"]
+        },
+        
+        // --- Neurology ---
+        "Dr. Alex Brain (M)": {
+            "2025-12-01": ["09:00", "10:00", "11:00", "12:00", "14:00", "15:00", "16:00", "17:00"],
+            "2025-12-02": ["10:30", "11:30", "12:30", "13:30", "15:30", "16:30", "17:30", "18:30"],
+            "2025-12-03": ["13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00", "20:00"],
+            "2025-12-04": ["08:00", "09:00", "10:00", "11:00", "13:00", "14:00", "15:00", "16:00"],
+            "2025-12-05": ["12:00", "13:00", "14:00", "15:00", "17:00", "18:00", "19:00", "20:00"]
+        },
+        "Dr. Preeti Patel (F)": {
+            "2025-12-01": ["11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00"],
+            "2025-12-02": ["14:00", "15:00", "16:00", "17:00", "18:00", "19:00", "20:00", "21:00"],
+            "2025-12-03": ["09:00", "10:00", "11:00", "12:00", "14:00", "15:00", "16:00", "17:00"],
+            "2025-12-04": ["08:30", "09:30", "10:30", "11:30", "13:30", "14:30", "15:30", "16:30"],
+            "2025-12-05": ["13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00", "20:00"]
+        },
+        "Dr. Marcus Reed (M)": {
+            "2025-12-01": ["13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00", "20:00"],
+            "2025-12-02": ["08:00", "09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00"],
+            "2025-12-03": ["10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00"],
+            "2025-12-04": ["14:00", "15:00", "16:00", "17:00", "18:00", "19:00", "20:00", "21:00"],
+            "2025-12-05": ["09:30", "10:30", "11:30", "12:30", "14:30", "15:30", "16:30", "17:30"]
+        },
+        "Dr. Nora Fox (F)": {
+            "2025-12-01": ["08:30", "09:30", "10:30", "11:30", "13:30", "14:30", "15:30", "16:30"],
+            "2025-12-02": ["12:00", "13:00", "14:00", "15:00", "17:00", "18:00", "19:00", "20:00"],
+            "2025-12-03": ["11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00"],
+            "2025-12-04": ["09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00"],
+            "2025-12-05": ["14:00", "15:00", "16:00", "17:00", "18:00", "19:00", "20:00", "21:00"]
+        },
+
+        // --- Orthopedics ---
+        "Dr. Dave Bones (M)": {
+            "2025-12-01": ["10:00", "11:00", "12:00", "13:00", "15:00", "16:00", "17:00", "18:00"],
+            "2025-12-02": ["08:00", "09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00"],
+            "2025-12-03": ["13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00", "20:00"],
+            "2025-12-04": ["09:30", "10:30", "11:30", "12:30", "14:30", "15:30", "16:30", "17:30"],
+            "2025-12-05": ["11:00", "12:00", "13:00", "14:00", "16:00", "17:00", "18:00", "19:00"]
+        },
+        "Dr. Susan Walker (F)": {
+            "2025-12-01": ["12:00", "13:00", "14:00", "15:00", "17:00", "18:00", "19:00", "20:00"],
+            "2025-12-02": ["10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00"],
+            "2025-12-03": ["08:00", "09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00"],
+            "2025-12-04": ["14:00", "15:00", "16:00", "17:00", "18:00", "19:00", "20:00", "21:00"],
+            "2025-12-05": ["09:00", "10:00", "11:00", "12:00", "14:00", "15:00", "16:00", "17:00"]
+        },
+        "Dr. Max Power (M)": {
+            "2025-12-01": ["14:00", "15:00", "16:00", "17:00", "18:00", "19:00", "20:00", "21:00"],
+            "2025-12-02": ["09:30", "10:30", "11:30", "12:30", "14:30", "15:30", "16:30", "17:30"],
+            "2025-12-03": ["11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00"],
+            "2025-12-04": ["08:00", "09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00"],
+            "2025-12-05": ["13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00", "20:00"]
+        },
+        "Dr. Zara Khan (F)": {
+            "2025-12-01": ["08:00", "09:00", "10:00", "11:00", "13:00", "14:00", "15:00", "16:00"],
+            "2025-12-02": ["12:00", "13:00", "14:00", "15:00", "17:00", "18:00", "19:00", "20:00"],
+            "2025-12-03": ["09:30", "10:30", "11:30", "12:30", "14:30", "15:30", "16:30", "17:30"],
+            "2025-12-04": ["11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00"],
+            "2025-12-05": ["14:00", "15:00", "16:00", "17:00", "18:00", "19:00", "20:00", "21:00"]
+        }
+    };
+    
+    let bookedAppointments = [];
+    let appointmentCounter = 2; // Start counter for new cards
+
+    // Helper to render time slots
+    function renderTimeSlots(cardElement) {
+        const timeSlotContainer = cardElement.querySelector('.time-slot-list');
+        // Determine if this is a reschedule card or a new booking card
+        const isReschedule = cardElement.classList.contains('reschedule-card');
+        
+        // Get the relevant doctor/date selectors
+        let doctor, date;
+        
+        if (isReschedule) {
+             // For reschedule form, get doctor from the card's data attribute and date from the internal selector
+             doctor = cardElement.dataset.doctor;
+             date = cardElement.querySelector('.reschedule-date').value;
+        } else {
+             // For a new booking card, get both from the selectors
+             doctor = cardElement.querySelector('.doctor').value;
+             date = cardElement.querySelector('.date').value;
+        }
+
+        // Only clear selected slot if it's not a rescheduling card
+        if (!isReschedule) {
+             timeSlotContainer.dataset.selectedSlot = ''; // Clear selected slot on refresh
+        }
+
+        timeSlotContainer.innerHTML = '';
+
+
+        if (!doctor || !date) {
+             timeSlotContainer.innerHTML = '<p style="color:#666; margin:0; font-size:14px;">Select a Doctor and Date to see available slots.</p>';
+             return;
+        }
+
+        // Get the specific slots for the selected doctor and date
+        const availableSlotsForDoctor = doctorAvailability[doctor]?.[date] || [];
+
+        // Filter out already booked slots
+        // IMPORTANT: For rescheduling the current appointment (identified by its unique combination), 
+        // we must temporarily exclude the appointment being rescheduled from the filter.
+        let existingSlots = bookedAppointments.map(a => `${a.doctor}|${a.date}|${a.time}`);
+
+        if (isReschedule) {
+             const originalDoctor = cardElement.dataset.originalDoctor;
+             const originalDate = cardElement.dataset.originalDate;
+             const originalTime = cardElement.dataset.originalTime;
+             
+             // The old slot is now technically "available" for selection
+             existingSlots = existingSlots.filter(slot => slot !== `${originalDoctor}|${originalDate}|${originalTime}`);
+        }
+
+        const finalSlots = availableSlotsForDoctor.filter(time => !existingSlots.includes(`${doctor}|${date}|${time}`));
+        
+        if (finalSlots.length === 0) {
+            timeSlotContainer.innerHTML = '<p style="color:red; margin:0; font-size:14px;">No slots available for this doctor on this date.</p>';
+            return;
+        }
+
+        finalSlots.forEach(time => {
+            const slot = document.createElement('div');
+            slot.className = 'time-slot';
+            slot.dataset.time = time;
+            slot.textContent = time;
+            // Use the correct select function based on context
+            slot.onclick = isReschedule ? selectRescheduleTimeSlot : selectTimeSlot;
+            timeSlotContainer.appendChild(slot);
+        });
+    }
+
+    // New: Select a time slot for NEW booking
+    function selectTimeSlot(event) {
+        const selectedSlot = event.target;
+        const slotContainer = selectedSlot.closest('.time-slot-list');
+        
+        // Deselect any previously selected slot in this card
+        slotContainer.querySelectorAll('.time-slot').forEach(slot => {
+            slot.classList.remove('selected');
+        });
+
+        // Select the new slot
+        selectedSlot.classList.add('selected');
+        slotContainer.dataset.selectedSlot = selectedSlot.dataset.time;
+    }
+
+    // New: Select a time slot for RESCHEDULE booking
+    function selectRescheduleTimeSlot(event) {
+        const selectedSlot = event.target;
+        const slotContainer = selectedSlot.closest('.time-slot-list');
+        
+        // Deselect any previously selected slot in this card
+        slotContainer.querySelectorAll('.time-slot').forEach(slot => {
+            slot.classList.remove('selected');
+        });
+
+        // Select the new slot
+        selectedSlot.classList.add('selected');
+        slotContainer.dataset.selectedSlot = selectedSlot.dataset.time;
+    }
+
+
+    // New: Handle change in doctor or date to refresh slots
+    window.updateAvailableTimes = function(selectElement) {
+        // This function works for BOTH new booking cards and the reschedule forms
+        const card = selectElement.closest('.appointmentCard') || selectElement.closest('.my-appointment-card');
+        renderTimeSlots(card);
+    }
+
+    // UPDATED: Update doctors dropdown, filtered by specialty AND virtual status
+    window.updateDoctors = function(sel){
+        const card = sel.closest('.appointmentCard');
+        const specialtySel = card.querySelector('.specialty');
+        const docSel = card.querySelector('.doctor');
+        
+        // Determine the required appointment type (In-Person or Virtual)
+        const apptType = card.querySelector('input[type="radio"]:checked').value;
+        const isVirtualRequested = apptType === 'Virtual';
+
+        docSel.innerHTML="<option value=''>Select Doctor</option>"; 
+        
+        const specialty = specialtySel.value;
+        if(specialty && doctors[specialty]){
+            doctors[specialty].forEach(d=>{
+                // Filter: If virtual is requested, only show doctors with d.virtual == true
+                if (!isVirtualRequested || d.virtual) {
+                    let o = document.createElement('option'); 
+                    o.value = d.name;
+                    o.textContent = d.name;
+                    docSel.appendChild(o);
+                }
+            });
+        }
+        
+        // When specialty or type changes, re-render slots based on current selections
+        renderTimeSlots(card);
+    }
+    
+    // UPDATED: Booking function to include appointment type
+    function bookAppointment(btn) {
+        const card = btn.closest('.appointmentCard');
+        const spec = card.querySelector('.specialty').value;
+        const doc = card.querySelector('.doctor').value;
+        const date = card.querySelector('.date').value;
+        const reminder = card.querySelector('.reminder').value;
+        const time = card.querySelector('.time-slot-list').dataset.selectedSlot;
+        // NEW: Capture appointment type
+        const apptType = card.querySelector('input[type="radio"]:checked').value;
+
+
+        if (!spec || !doc || !date || !time) {
+            alert("Please select a Specialty, Doctor, Date, and click a Time Slot to select it.");
+            return;
+        }
+        
+        // NEW: Include apptType in the appointment object
+        const newAppointment = { specialty: spec, doctor: doc, date: date, time: time, reminder: reminder, status: 'Confirmed', type: apptType };
+
+        // 1. Add to booked list
+        bookedAppointments.push(newAppointment);
+
+        // 2. Render booked appointment card
+        renderBookedAppointment(newAppointment, card.dataset.id);
+        
+        // 3. Remove the entire search card from the available list
+        card.remove();
+
+        // 4. Update all remaining search cards to reflect the new booking (removes the slot)
+        document.querySelectorAll('.appointmentCard').forEach(renderTimeSlots);
+
+        // 5. Alert success
+        alert(`Appointment booked successfully!\n${spec} (${apptType}) with ${doc} on ${date} at ${time}.`);
+    }
+
+    // UPDATED: Function to render the booked appointment
+    function renderBookedAppointment(appt, originalId) {
+        let div = document.createElement('div');
+        div.className = "card info-content my-appointment-card";
+        div.dataset.specialty = appt.specialty;
+        div.dataset.doctor = appt.doctor;
+        div.dataset.date = appt.date;
+        div.dataset.time = appt.time;
+        div.dataset.reminder = appt.reminder;
+        div.dataset.status = appt.status;
+        div.dataset.type = appt.type; // NEW: Store appointment type
+        div.dataset.originalId = originalId; // Useful for tracking/canceling
+        
+        // Initial Status is Confirmed
+        div.innerHTML = `
+            <p><strong>${appt.specialty}</strong> (${appt.type}) with <strong>${appt.doctor}</strong></p>
+            <p>Date: <span class="appt-date">${appt.date}</span> at <span class="appt-time">${appt.time}</span></p>
+            <p>Reminder: <span class="appt-reminder">${appt.reminder}</span></p>
+            <p>Status: <span class="appt-status" style="font-weight:bold; color:green;">${appt.status}</span></p>
+            
+            <div class="reschedule-form" style="display:none; border-top: 1px solid #ccc; margin-top: 10px; padding-top: 10px;">
+                <label>New Date:</label>
+                <select class="reschedule-date">
+                    <option value="2025-12-01">2025-12-01 (Mon)</option>
+                    <option value="2025-12-02">2025-12-02 (Tue)</option>
+                    <option value="2025-12-03">2025-12-03 (Wed)</option>
+                    <option value="2025-12-04">2025-12-04 (Thu)</option>
+                    <option value="2025-12-05">2025-12-05 (Fri)</option>
+                </select>
+                <label>Available Slots (Click to Select):</label>
+                <div class="time-slot-list reschedule-slots" data-selected-slot="">
+                    <p style="color:#666; margin:0; font-size:14px;">Select a date to see slots.</p>
+                </div>
+                <button onclick="confirmReschedule(this)" style="background:#007bff; width:48%; margin-right:4%;">Confirm Reschedule</button>
+                <button onclick="cancelReschedule(this)" style="background:gray; width:48%;">Cancel</button>
+            </div>
+            
+            <div class="action-btns" style="margin-top:10px;">
+                <button onclick="requestSickLeave(this)" style="background:#f39c12;">Sick Leave</button>
+                <button onclick="rescheduleAppointment(this)" style="background:#3498db;">Reschedule</button>
+                <button onclick="cancelMyAppointment(this)" style="background:red;">Cancel</button>
+            </div>
+        `;
+        document.getElementById('myAppointments').appendChild(div);
+
+        // FIX 1: Attach event listener to the dynamically created date selector for rescheduling
+        div.querySelector('.reschedule-date').onchange = function() {
+            updateAvailableTimes(this);
+        };
+    }
+    
+    // New: Function to trigger the reschedule form
+    window.rescheduleAppointment = function(btn) {
+        const card = btn.closest('.my-appointment-card');
+        const form = card.querySelector('.reschedule-form');
+        const originalDate = card.dataset.date;
+        const rescheduleDateSelector = card.querySelector('.reschedule-date');
+
+        if (form.style.display === 'none') {
+            // Show form and initialize it
+            form.style.display = 'block';
+            card.classList.add('reschedule-card'); // Mark card for slot filtering
+
+            // Set data attributes needed for slot filtering/rescheduling
+            card.dataset.originalDoctor = card.dataset.doctor;
+            card.dataset.originalDate = originalDate;
+            card.dataset.originalTime = card.dataset.time;
+            
+            // Set default date to the current date, then force slot update
+            rescheduleDateSelector.value = originalDate;
+            
+            // FIX 2: Force re-rendering of slots immediately when opening the form
+            renderTimeSlots(card);
+
+        } else {
+            // Hide form
+            form.style.display = 'none';
+            card.classList.remove('reschedule-card');
+        }
+    }
+    
+    // New: Function to confirm the reschedule
+    window.confirmReschedule = function(btn) {
+        const card = btn.closest('.my-appointment-card');
+        const newDate = card.querySelector('.reschedule-date').value;
+        const newTime = card.querySelector('.reschedule-slots').dataset.selectedSlot;
+        
+        if (!newTime) {
+            alert("Please select a new time slot.");
+            return;
+        }
+
+        const oldDoctor = card.dataset.doctor;
+        const oldDate = card.dataset.date;
+        const oldTime = card.dataset.time;
+        
+        // 1. Find and update the appointment object in the bookedAppointments array
+        const apptIndex = bookedAppointments.findIndex(a => 
+            a.doctor === oldDoctor && a.date === oldDate && a.time === oldTime
+        );
+
+        if (apptIndex > -1) {
+            bookedAppointments[apptIndex].date = newDate;
+            bookedAppointments[apptIndex].time = newTime;
+            
+            // 2. Update card data attributes and display text
+            card.dataset.date = newDate;
+            card.dataset.time = newTime;
+            card.querySelector('.appt-date').textContent = newDate;
+            card.querySelector('.appt-time').textContent = newTime;
+            card.querySelector('.appt-status').textContent = 'Rescheduled';
+            card.querySelector('.appt-status').style.color = '#3498db'; // Blue for Rescheduled
+
+            // 3. Hide the form and remove the temporary class/data
+            card.querySelector('.reschedule-form').style.display = 'none';
+            card.classList.remove('reschedule-card');
+            delete card.dataset.originalDoctor;
+            delete card.dataset.originalDate;
+            delete card.dataset.originalTime;
+            
+            // 4. Update all remaining search cards to reflect the change
+            document.querySelectorAll('.appointmentCard').forEach(renderTimeSlots);
+            
+            alert(`Appointment successfully rescheduled to ${newDate} at ${newTime}.`);
+
+        } else {
+            alert("Error: Could not find original appointment to update.");
+        }
+    }
+
+    // New: Function to cancel the reschedule operation
+    window.cancelReschedule = function(btn) {
+        const card = btn.closest('.my-appointment-card');
+        card.querySelector('.reschedule-form').style.display = 'none';
+        card.classList.remove('reschedule-card');
+        
+        // Clean up temporary data attributes
+        delete card.dataset.originalDoctor;
+        delete card.dataset.originalDate;
+        delete card.dataset.originalTime;
+        
+        alert("Reschedule canceled. Appointment remains unchanged.");
+    }
+
+    // New: Request Sick Leave functionality
+    window.requestSickLeave = function(btn) {
+        const card = btn.closest('.my-appointment-card');
+        const doctor = card.dataset.doctor;
+        const date = card.dataset.date;
+        
+        const currentStatus = card.dataset.status;
+        
+        if (currentStatus === 'Confirmed' || currentStatus === 'Attendance Confirmed' || currentStatus === 'Rescheduled') {
+            const reason = prompt(`Requesting sick leave for appointment with ${doctor} on ${date}. Please briefly state the reason:`);
+            if (reason) {
+                card.dataset.status = 'Sick Leave Requested';
+                card.querySelector('.appt-status').textContent = 'Sick Leave Requested';
+                card.querySelector('.appt-status').style.color = 'orange';
+                alert(`Sick leave request submitted for ${doctor}. Reason: ${reason}. Please wait for confirmation.`);
+            }
+        } else {
+            alert(`Cannot request sick leave. Current status is: ${currentStatus}`);
+        }
+    }
+
+    // Reworked: Cancel an appointment
+    window.cancelMyAppointment = function(btn) {
+        if (confirm("Are you sure you want to cancel this appointment?")) {
+            const card = btn.closest('.my-appointment-card');
+            const index = bookedAppointments.findIndex(a => 
+                a.doctor === card.dataset.doctor && 
+                a.date === card.dataset.date && 
+                a.time === card.dataset.time
+            );
+            
+            if (index > -1) {
+                bookedAppointments.splice(index, 1);
+            }
+            card.remove();
+            alert("Appointment canceled.");
+            // Update all remaining search cards (to show the now available slot)
+            document.querySelectorAll('.appointmentCard').forEach(renderTimeSlots);
+        }
+    }
+    
+    // Reworked: Remove the search card (not a booked appointment)
+    window.removeAppointment = function(btn){
+        btn.closest('.appointmentCard').remove();
+    }
+    
+    // Reworked: Add new search card
+    document.getElementById('addApptBtn').onclick=function(){
+        let container=document.getElementById('appointmentsContainer');
+        // Ensure we clone a card that still exists (in case the last one was booked)
+        let existingCard = container.querySelector('.appointmentCard');
+        if (!existingCard) {
+            // Create a temporary template if the only one was booked/removed
+            const tempDiv = document.createElement('div');
+            // Recreate the minimal structure of the appointmentCard to clone from
+            tempDiv.innerHTML = `
+                <div class="appointmentCard card" data-id="1">
+                    <div class="info-content">
+                        <label>Appointment Type:</label>
+                        <div class="appointment-type-selector">
+                            <label style="display:inline-block; font-weight:normal; margin-right: 15px;">
+                                <input type="radio" name="apptType_1" value="In-Person" checked onchange="updateDoctors(this); updateAvailableTimes(this)" style="width:auto; margin-right:5px; margin-bottom:5px;"> In-Person
+                            </label>
+                            <label style="display:inline-block; font-weight:normal;">
+                                <input type="radio" name="apptType_1" value="Virtual" onchange="updateDoctors(this); updateAvailableTimes(this)" style="width:auto; margin-right:5px; margin-bottom:5px;"> Virtual
+                            </label>
+                        </div>
+                        <label>Specialty:</label>
+                        <select class="specialty" onchange="updateDoctors(this); updateAvailableTimes(this)">
+                            <option value="">Select Specialty</option>
+                            <option value="Cardiology">Cardiology</option>
+                            <option value="Dermatology">Dermatology</option>
+                            <option value="Neurology">Neurology</option>
+                            <option value="Orthopedics">Orthopedics</option>
+                        </select>
+                        <label>Doctor:</label>
+                        <select class="doctor" onchange="updateAvailableTimes(this)">
+                            <option value="">Select Doctor</option>
+                        </select>
+                        <label>Date:</label>
+                        <select class="date" onchange="updateAvailableTimes(this)">
+                            <option value="2025-12-01">2025-12-01 (Mon)</option>
+                            <option value="2025-12-02">2025-12-02 (Tue)</option>
+                            <option value="2025-12-03">2025-12-03 (Wed)</option>
+                            <option value="2025-12-04">2025-12-04 (Thu)</option>
+                            <option value="2025-12-05">2025-12-05 (Fri)</option>
+                        </select>
+                        <label>Available Slots (Click to Select):</label>
+                        <div class="time-slot-list" data-selected-slot="">
+                            <p style="color:#666; margin:0; font-size:14px;">Select a Doctor and Date to see available slots.</p>
+                        </div>
+                        <label>Reminder:</label>
+                        <select class="reminder">
+                            <option value="None">None</option>
+                            <option value="15min">15 min before</option>
+                            <option value="30min">30 min before</option>
+                            <option value="1hour">1 hour before</option>
+                        </select>
+                    </div>
+                    <button class="btn bookBtn">Book Selected Slot</button>
+                    <button class="btn" style="background:gray;" onclick="removeAppointment(this)">Remove Card</button>
+                </div>
+            `;
+            existingCard = tempDiv.firstElementChild; // Use the recreated structure
+        }
+
+        let template = existingCard.cloneNode(true);
+        template.dataset.id = appointmentCounter;
+        
+        // NEW: Update radio button names for uniqueness
+        template.querySelectorAll('input[type="radio"]').forEach(radio => {
+            // Replace '_1' in the name with the new counter
+            radio.name = radio.name.replace('_1', `_${appointmentCounter}`);
+            
+            // Also ensure 'In-Person' is checked by default on new cards
+            if (radio.value === 'In-Person') {
+                radio.checked = true;
+            } else {
+                radio.checked = false;
+            }
+        });
+
+        appointmentCounter++;
+
+        // Reset fields
+        template.querySelector('.specialty').value = "";
+        template.querySelector('.doctor').innerHTML = "<option value=''>Select Doctor</option>";
+        template.querySelector('.date').value = "2025-12-01";
+        template.querySelector('.reminder').value = "None";
+        template.querySelector('.time-slot-list').innerHTML = '<p style="color:#666; margin:0; font-size:14px;">Select a Doctor and Date to see available slots.</p>';
+        template.querySelector('.time-slot-list').dataset.selectedSlot = "";
+        
+        // Re-attach listeners explicitly
+        template.querySelector('.bookBtn').onclick = function(){ bookAppointment(this); }; 
+        template.querySelector('.doctor').onchange = function(){ updateAvailableTimes(this); };
+        template.querySelector('.date').onchange = function(){ updateAvailableTimes(this); };
+        template.querySelector('.specialty').onchange = function(){ updateDoctors(this); updateAvailableTimes(this); };
+        template.querySelectorAll('input[type="radio"]').forEach(radio => {
+            radio.onchange = function(){ updateDoctors(this); updateAvailableTimes(this); };
+        }); 
+
+        container.appendChild(template);
+    }
+    
+    // Initial setup: Attach listeners to the first card
+    document.querySelectorAll('#appointmentsContainer .bookBtn').forEach(btn => {
+        btn.onclick = function() { bookAppointment(this); };
+    });
+    
+    // Attach event listeners to the initial doctor and date selectors for the first card
+    document.querySelectorAll('.appointmentCard').forEach(card => {
+        card.querySelector('.doctor').onchange = function(){ updateAvailableTimes(this); };
+        card.querySelector('.date').onchange = function(){ updateAvailableTimes(this); };
+        card.querySelector('.specialty').onchange = function(){ updateDoctors(this); updateAvailableTimes(this); };
+        // NEW: Attach listener to the initial radio buttons
+        card.querySelectorAll('input[type="radio"]').forEach(radio => {
+            radio.onchange = function(){ updateDoctors(this); updateAvailableTimes(this); };
+        });
+    });
+
+  // start
+  showLogin();
+}
+</script>
+</body>
+</html>
